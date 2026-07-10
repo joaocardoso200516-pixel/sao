@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Agendamento Salão Pro</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #fce4ec; padding: 20px; }
+        .bloco { background: white; padding: 25px; border-radius: 15px; max-width: 500px; margin: auto; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .oculto { display: none; }
+        input, select, button { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #f8bbd0; border-radius: 6px; }
+        button { background: #d81b60; color: white; border: none; font-weight: bold; cursor: pointer; }
+        .aviso { background: #fff3cd; color: #856404; padding: 10px; border-radius: 5px; margin-bottom: 10px; text-align: center; }
+    </style>
+</head>
+<body>
+
+<!-- TELA DE LOGIN ÚNICA -->
+<div id="areaLogin" class="bloco">
+    <h2>Agendamento Salão Pro</h2>
+    <input type="password" id="senhaInput" placeholder="Senha (1 para Dona / 5 dígitos p/ Cliente)">
+    <button onclick="verificarLogin()">Entrar</button>
+</div>
+
+<!-- PAINEL DA DONA -->
+<div id="painelDona" class="bloco oculto">
+    <h2>Painel da Dona</h2>
+    <p>Gerenciamento do Salão</p>
+    <button onclick="localStorage.setItem('statusPagamento', 'pago'); alert('Acesso do cliente liberado!');">Liberar Cliente</button>
+    <button onclick="location.reload()">Sair</button>
+</div>
+
+<!-- ÁREA DE AGENDAMENTO DA CLIENTE -->
+<div id="areaAgendamento" class="bloco oculto">
+    <div id="avisoVencimento" class="aviso oculto"></div>
+    <h2>Agendamento Salão Pro</h2>
+    <input type="text" id="nomeCliente" placeholder="Nome do Cliente">
+    <select id="servico">
+        <option>Corte Feminino / Masculino</option>
+        <option>Coloração Completa</option>
+        <option>Mechas e Luzes</option>
+        <option>Escova e Hidratação</option>
+        <option>Design de Sobrancelhas</option>
+        <option>Manicure e Pedicure</option>
+    </select>
+    <input type="date" id="dataAgendamento">
+    <input type="time" id="horaAgendamento">
+    <button onclick="enviarParaDona()">Confirmar Agendamento</button>
+</div>
+
+<script>
+    const senhaDona = "1"; 
+    const zapDona = "5511999999999"; 
+
+    function verificarLogin() {
+        const senha = document.getElementById('senhaInput').value;
+
+        // Caminho da Dona: Acesso direto ao painel
+        if (senha === senhaDona) {
+            document.getElementById('areaLogin').classList.add('oculto');
+            document.getElementById('painelDona').classList.remove('oculto');
+        } 
+        // Caminho da Cliente: Verifica 5 dígitos e libera agendamento
+        else if (senha.length === 5) {
+            localStorage.setItem('senhaCliente', senha);
+            entrarComoCliente();
+        } else {
+            alert("Senha inválida. Clientes devem usar 5 números.");
+        }
+    }
+
+    function entrarComoCliente() {
+        document.getElementById('areaLogin').classList.add('oculto');
+        document.getElementById('areaAgendamento').classList.remove('oculto');
+        
+        // Regra dos 5 dias de teste
+        if (!localStorage.getItem('dataInicio')) localStorage.setItem('dataInicio', new Date().getTime());
+        const diasPassados = Math.floor((new Date().getTime() - localStorage.getItem('dataInicio')) / (86400000));
+        
+        if (diasPassados > 5 && localStorage.getItem('statusPagamento') !== 'pago') {
+            document.body.innerHTML = "<h1>Acesso Suspenso</h1><p>Seu período de teste acabou. Entre em contato com o salão.</p>";
+        }
+    }
+
+    // Auto-login se a cliente já tiver senha
+    if (localStorage.getItem('senhaCliente')) {
+        entrarComoCliente();
+    }
+
+    function enviarParaDona() {
+        const nome = document.getElementById('nomeCliente').value;
+        const serv = document.getElementById('servico').value;
+        const data = document.getElementById('dataAgendamento').value;
+        const hora = document.getElementById('horaAgendamento').value;
+
+        if(!nome || !data || !hora) { alert("Preencha todos os campos!"); return; }
+
+        const msg = "Agendamento: " + serv + "\nCliente: " + nome + "\nData: " + data + "\nHora: " + hora;
+        window.open("https://wa.me/" + zapDona + "?text=" + encodeURIComponent(msg), '_blank');
+    }
+</script>
+</body>
+</html>
